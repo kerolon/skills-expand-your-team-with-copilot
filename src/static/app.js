@@ -591,7 +591,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const copyButton = activityCard.querySelector(".share-copy");
     copyButton.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+        await navigator.clipboard.writeText(shareUrl);
         copyButton.textContent = "Copied!";
       } catch (error) {
         copyButton.textContent = "Copy failed";
