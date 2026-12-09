@@ -66,6 +66,11 @@ html.dark-mode input:not([type="hidden"]) {
   border: 1px solid var(--border);
 }
 
+html.dark-mode .search-box input:focus-visible {
+  outline: 2px solid #b7c5ff;
+  outline-offset: 2px;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -648,20 +653,11 @@ footer {
 
 /* User controls in header */
 #user-controls {
-  position: absolute;
-  top: 10px;
-  right: 15px;
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-@media (max-width: 767px) {
-  #user-controls {
-    position: static;
-    align-self: flex-end;
-    margin: 10px 15px 0;
-  }
+  align-self: flex-end;
+  margin: 10px 15px 0;
 }
 
 #user-status {
