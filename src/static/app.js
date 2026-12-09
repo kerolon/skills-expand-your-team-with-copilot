@@ -1,4 +1,27 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const themeToggle = document.getElementById("theme-toggle");
+
+  function setDarkMode(enabled) {
+    document.documentElement.classList.toggle("dark-mode", enabled);
+    themeToggle.setAttribute("aria-pressed", String(enabled));
+  }
+
+  try {
+    setDarkMode(localStorage.getItem("theme") === "dark");
+  } catch (error) {
+    setDarkMode(false);
+  }
+
+  themeToggle.addEventListener("click", () => {
+    const enabled = !document.documentElement.classList.contains("dark-mode");
+    setDarkMode(enabled);
+    try {
+      localStorage.setItem("theme", enabled ? "dark" : "light");
+    } catch (error) {
+      // The switch still works for this visit if storage is unavailable.
+    }
+  });
+
   // DOM elements
   const activitiesList = document.getElementById("activities-list");
   const messageDiv = document.getElementById("message");
@@ -39,7 +62,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let allActivities = {};
   let currentFilter = "all";
   let currentDifficulty = "";
-  let searchQuery = "";
+  let searchQuery = new URLSearchParams(window.location.search).get("activity") || "";
+  searchInput.value = searchQuery;
   let currentDay = "";
   let currentTimeRange = "";
 
@@ -536,6 +560,17 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `;
 
+    const shareText = `Check out ${name} at Mergington High School: ${details.description}`;
+    const activityUrl = new URL(window.location.href);
+    activityUrl.hash = "";
+    activityUrl.searchParams.set("activity", name);
+    const shareUrl = activityUrl.toString();
+    const shareLinks = {
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`,
+      x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`,
+      email: `mailto:?subject=${encodeURIComponent(name)}&body=${encodeURIComponent(shareText + "\n" + shareUrl)}`,
+    };
+
     activityCard.innerHTML = `
       ${tagHtml}
       <h4>${name}</h4>
@@ -570,6 +605,13 @@ document.addEventListener("DOMContentLoaded", () => {
             .join("")}
         </ul>
       </div>
+      <div class="share-buttons">
+        <span class="share-label">Share:</span>
+        <a class="share-button share-facebook" target="_blank" rel="noopener noreferrer" title="Share on Facebook" href="${shareLinks.facebook}">Facebook</a>
+        <a class="share-button share-x" target="_blank" rel="noopener noreferrer" title="Share on X" href="${shareLinks.x}">X</a>
+        <a class="share-button share-email" title="Share by email" href="${shareLinks.email}">Email</a>
+        <button type="button" class="share-button share-copy" title="Copy link">Copy link</button>
+      </div>
       <div class="activity-card-actions">
         ${
           currentUser
@@ -588,6 +630,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       </div>
     `;
+
+    const copyButton = activityCard.querySelector(".share-copy");
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copyButton.textContent = "Copied!";
+      } catch (error) {
+        copyButton.textContent = "Copy failed";
+      }
+      setTimeout(() => (copyButton.textContent = "Copy link"), 2000);
+    });
 
     // Add click handlers for delete buttons
     const deleteButtons = activityCard.querySelectorAll(".delete-participant");
