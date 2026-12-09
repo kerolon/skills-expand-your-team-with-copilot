@@ -37,7 +37,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // State for activities and filters
   let allActivities = {};
   let currentFilter = "all";
-  let searchQuery = "";
+  let searchQuery = new URLSearchParams(window.location.search).get("activity") || "";
+  searchInput.value = searchQuery;
   let currentDay = "";
   let currentTimeRange = "";
 
@@ -522,7 +523,10 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
 
     const shareText = `Check out ${name} at Mergington High School: ${details.description}`;
-    const shareUrl = window.location.href.split("#")[0];
+    const activityUrl = new URL(window.location.href);
+    activityUrl.hash = "";
+    activityUrl.searchParams.set("activity", name);
+    const shareUrl = activityUrl.toString();
     const shareLinks = {
       facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`,
       x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`,
